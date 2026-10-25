@@ -5,7 +5,7 @@ const UA =
 
 export type Source = { title: string; url: string };
 
-export const PAGES: Record<string, Source & { keywords: string[] }> = {
+const PAGE_LIST = {
   home: { title: "Homepage", url: BASE, keywords: [] },
   phone: { title: "Phone Directory", url: `${BASE}?q=Phone-Directory`, keywords: ["phone", "contact", "number", "call", "email"] },
   contact: { title: "Contact Us", url: `${BASE}?q=contact-us`, keywords: ["where", "location", "address", "map", "situated", "contact", "reach"] },
@@ -29,7 +29,8 @@ export const PAGES: Record<string, Source & { keywords: string[] }> = {
   research: { title: "Research & Development", url: `${BASE}?q=Research_and_Development_Center`, keywords: ["research", "r&d", "patent", "publication"] },
   services: { title: "Student Services", url: `${BASE}?q=pages/student-services`, keywords: ["hostel", "transport", "bus", "library", "canteen", "sports", "club"] },
   higher: { title: "Higher Education", url: `${BASE}?q=higher-studies`, keywords: ["higher studies", "ms ", "abroad", "gre"] },
-};
+} satisfies Record<string, Source & { keywords: string[] }>;
+export const PAGES: Record<keyof typeof PAGE_LIST, Source & { keywords: string[] }> = PAGE_LIST;
 
 export const KNOWLEDGE_BASE = `
 [VERIFIED IARE KNOWLEDGE BASE]
@@ -134,8 +135,8 @@ export async function getUpdates(): Promise<Update[]> {
   const seen = new Set<string>();
   let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
-    const href = m[1].trim();
-    const title = decode(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+    const href = (m[1] ?? "").trim();
+    const title = decode((m[2] ?? "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
     if (title.length < 10 || title.length > 160 || NAV_NOISE.test(title)) continue;
     if (href.startsWith("#") || href.startsWith("javascript") || href.startsWith("mailto")) continue;
     let url: string;
