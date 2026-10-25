@@ -14,13 +14,82 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      iare_sources: {
+        Row: {
+          content: string
+          discovered_at: string
+          error: string | null
+          fetched_at: string | null
+          kind: string
+          search_vector: unknown
+          status: string
+          title: string
+          url: string
+        }
+        Insert: {
+          content?: string
+          discovered_at?: string
+          error?: string | null
+          fetched_at?: string | null
+          kind?: string
+          search_vector?: unknown
+          status?: string
+          title?: string
+          url: string
+        }
+        Update: {
+          content?: string
+          discovered_at?: string
+          error?: string | null
+          fetched_at?: string | null
+          kind?: string
+          search_vector?: unknown
+          status?: string
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      iare_sync_state: {
+        Row: {
+          error: string | null
+          id: string
+          last_batch_at: string | null
+          last_discovery_at: string | null
+          paused: boolean
+        }
+        Insert: {
+          error?: string | null
+          id: string
+          last_batch_at?: string | null
+          last_discovery_at?: string | null
+          paused?: boolean
+        }
+        Update: {
+          error?: string | null
+          id?: string
+          last_batch_at?: string | null
+          last_discovery_at?: string | null
+          paused?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      iare_coverage: { Args: never; Returns: Json }
+      search_iare_sources: {
+        Args: { question: string }
+        Returns: {
+          content: string
+          fetched_at: string
+          status: string
+          title: string
+          url: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
