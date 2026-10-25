@@ -31,7 +31,7 @@ const PAGE_LIST = {
   higher: { title: "Higher Education", url: `${BASE}?q=higher-studies`, keywords: ["higher studies", "ms ", "abroad", "gre"] },
   building: { title: "Land and Building Details", url: `${BASE}?q=pages/building-area`, keywords: ["block", "building", "floor", "classroom", "class room", "infrastructure", "lab ", "laboratory", "workshop", "rooms", "sq ft", "sqft"] },
   facilities: { title: "Campus Facilities", url: `${BASE}?q=pages/campus-facilities`, keywords: ["campus", "facility", "facilities", "wifi", "auditorium", "canteen", "atm", "amenities", "sports", "stadium"] },
-  tour: { title: "Virtual Campus Tour", url: `${BASE}?q=pages/virtual-tour`, keywords: ["virtual tour", "360", "tour", "bhardwaja", "abdul kalam"] },
+  tour: { title: "Virtual Campus Tour", url: `${BASE}?q=pages/virtual-tour`, keywords: ["virtual tour", "360", "tour", "block", "building", "bhardwaja", "bharadwaja", "abdul kalam"] },
 } satisfies Record<string, Source & { keywords: string[] }>;
 export const PAGES: Record<keyof typeof PAGE_LIST, Source & { keywords: string[] }> = PAGE_LIST;
 
@@ -97,11 +97,18 @@ export function htmlToText(html: string, max = 6000): string {
 
 export function pickPages(question: string): Source[] {
   const q = ` ${question.toLowerCase()} `;
+  const infrastructure = /\b(blocks?|buildings?|infrastructure|class\s?rooms?|floors?)\b/.test(q);
   const hits = Object.entries(PAGES)
-    .filter(([k, p]) => k !== "home" && p.keywords.some((w) => q.includes(w)))
-    .map(([, p]) => p);
+    .map(([key, page]) => {
+      const matches = page.keywords.filter((word) => q.includes(word));
+      const priority = infrastructure ? ({ building: 100, tour: 90, facilities: 80 } as Record<string, number>)[key] ?? 0 : 0;
+      return { page, score: matches.reduce((sum, word) => sum + word.trim().length, 0) + priority };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ page }) => page);
   const list = hits.length ? hits.slice(0, 3) : [PAGES.home];
-  if (hits.length && hits.length < 3 && /contact|phone|hod|head/.test(q)) list.push(PAGES.phone);
+  if (hits.length && hits.length < 3 && /contact|phone|hod|head/.test(q) && !list.some((p) => p.url === PAGES.phone.url)) list.push(PAGES.phone);
   return list.map(({ title, url }) => ({ title, url }));
 }
 
