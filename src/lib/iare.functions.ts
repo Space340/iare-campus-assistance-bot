@@ -33,7 +33,8 @@ export const askIare = createServerFn({ method: "POST" })
 
     try {
       const result = streamText({
-        model: openai.responses("openai/gpt-6-astra"),
+        // Cast: ai and @ai-sdk/openai bundle slightly different provider type versions.
+        model: openai.responses("openai/gpt-6-astra") as never,
         system: `You are the official AI campus assistant for the Institute of Aeronautical Engineering (IARE), Hyderabad.
 Answer using the verified knowledge base and the live pages fetched from iare.ac.in below. Prefer verified facts for fees, HOD names, faculty counts, location and placements. If the information is not present, say so honestly and point to the most relevant iare.ac.in page. Be concise and professional; use short bullet points and bold key figures. Do not invent numbers.
 
