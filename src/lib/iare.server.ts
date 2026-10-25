@@ -1,4 +1,6 @@
 // Server-only: fetches and cleans pages from the official IARE website.
+import { parseHTML } from "linkedom";
+
 const BASE = "https://www.iare.ac.in/";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -31,7 +33,7 @@ const PAGE_LIST = {
   higher: { title: "Higher Education", url: `${BASE}?q=higher-studies`, keywords: ["higher studies", "ms ", "abroad", "gre"] },
   building: { title: "Land and Building Details", url: `${BASE}?q=pages/building-area`, keywords: ["block", "building", "floor", "classroom", "class room", "infrastructure", "lab ", "laboratory", "workshop", "rooms", "sq ft", "sqft"] },
   facilities: { title: "Campus Facilities", url: `${BASE}?q=pages/campus-facilities`, keywords: ["campus", "facility", "facilities", "wifi", "auditorium", "canteen", "atm", "amenities", "sports", "stadium"] },
-  tour: { title: "Virtual Campus Tour", url: `${BASE}?q=pages/virtual-tour`, keywords: ["virtual tour", "360", "tour", "bhardwaja", "abdul kalam"] },
+  tour: { title: "Virtual Campus Tour", url: `${BASE}?q=pages/virtual-tour`, keywords: ["virtual tour", "360", "tour", "block", "building", "bhardwaja", "bharadwaja", "abdul kalam"] },
 } satisfies Record<string, Source & { keywords: string[] }>;
 export const PAGES: Record<keyof typeof PAGE_LIST, Source & { keywords: string[] }> = PAGE_LIST;
 
@@ -80,15 +82,18 @@ const decode = (s: string) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 
 export function htmlToText(html: string, max = 6000): string {
-  const body = html
-    .replace(/<(script|style|noscript|svg|head|nav|footer|header)[\s\S]*?<\/\1>/gi, " ")
+  const { document } = parseHTML(html);
+  const content = document.querySelector("#block-system-main") ?? document.querySelector("main") ?? document.body;
+  for (const noise of content.querySelectorAll("script, style, noscript, svg, head, nav, footer, header, .pager, .breadcrumb")) noise.remove();
+  const body = content.innerHTML
     .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|li|tr|h[1-6]|section|td)>/gi, "\n")
+    .replace(/<\/(td|th)>/gi, " | ")
+    .replace(/<\/(p|div|li|tr|h[1-6]|section)>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
   const lines = decode(body)
     .split("\n")
     .map((l) => l.replace(/\s+/g, " ").trim())
-    .filter((l) => l.length > 3 && !/copyright|all rights reserved/i.test(l));
+    .filter((l) => l.length > 0 && !/copyright|all rights reserved/i.test(l));
   const seen = new Set<string>();
   const out: string[] = [];
   for (const l of lines) if (!seen.has(l)) (seen.add(l), out.push(l));
@@ -97,11 +102,18 @@ export function htmlToText(html: string, max = 6000): string {
 
 export function pickPages(question: string): Source[] {
   const q = ` ${question.toLowerCase()} `;
+  const infrastructure = /\b(blocks?|buildings?|infrastructure|class\s?rooms?|floors?)\b/.test(q);
   const hits = Object.entries(PAGES)
-    .filter(([k, p]) => k !== "home" && p.keywords.some((w) => q.includes(w)))
-    .map(([, p]) => p);
+    .map(([key, page]) => {
+      const matches = page.keywords.filter((word) => q.includes(word));
+      const priority = infrastructure ? ({ building: 100, tour: 90, facilities: 80 } as Record<string, number>)[key] ?? 0 : 0;
+      return { page, score: matches.reduce((sum, word) => sum + word.trim().length, 0) + priority };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ page }) => page);
   const list = hits.length ? hits.slice(0, 3) : [PAGES.home];
-  if (hits.length && hits.length < 3 && /contact|phone|hod|head/.test(q)) list.push(PAGES.phone);
+  if (hits.length && hits.length < 3 && /contact|phone|hod|head/.test(q) && !list.some((p) => p.url === PAGES.phone.url)) list.push(PAGES.phone);
   return list.map(({ title, url }) => ({ title, url }));
 }
 
