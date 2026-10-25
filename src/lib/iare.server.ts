@@ -29,6 +29,9 @@ const PAGE_LIST = {
   research: { title: "Research & Development", url: `${BASE}?q=Research_and_Development_Center`, keywords: ["research", "r&d", "patent", "publication"] },
   services: { title: "Student Services", url: `${BASE}?q=pages/student-services`, keywords: ["hostel", "transport", "bus", "library", "canteen", "sports", "club"] },
   higher: { title: "Higher Education", url: `${BASE}?q=higher-studies`, keywords: ["higher studies", "ms ", "abroad", "gre"] },
+  building: { title: "Land and Building Details", url: `${BASE}?q=pages/building-area`, keywords: ["block", "building", "floor", "classroom", "class room", "infrastructure", "lab ", "laboratory", "workshop", "rooms", "sq ft", "sqft"] },
+  facilities: { title: "Campus Facilities", url: `${BASE}?q=pages/campus-facilities`, keywords: ["campus", "facility", "facilities", "wifi", "auditorium", "canteen", "atm", "amenities", "sports", "stadium"] },
+  tour: { title: "Virtual Campus Tour", url: `${BASE}?q=pages/virtual-tour`, keywords: ["virtual tour", "360", "tour", "bhardwaja", "abdul kalam"] },
 } satisfies Record<string, Source & { keywords: string[] }>;
 export const PAGES: Record<keyof typeof PAGE_LIST, Source & { keywords: string[] }> = PAGE_LIST;
 
@@ -41,6 +44,9 @@ export const KNOWLEDGE_BASE = `
 - Placements: recruiters include Microsoft, Amazon, TCS, Infosys, Wipro, Cognizant, Capgemini, EPAM, JPMorgan Chase. Median package around Rs. 4.5–5.0 LPA, top offers 51+ LPA.
 - Exams: schedules, mid-term timetables and hall tickets are published on the IARE student portal and LMS.
 - Hostels: separate boys and girls hostels with 24/7 security, Wi-Fi and mess.
+- Campus: 25 acres at Dundigal; a separate, self-contained block for each department; fully Wi-Fi enabled.
+- Blocks: Block 1 (5 floors, 104,679 sq ft), Block 2 (5 floors, 68,620), Block 3 (5 floors, 104,679), Block 4 (1 floor, 46,500), Block 5 (1 floor, 10,764), Block 6 (4 floors, 50,117) and the Aerospace Hub (5,478) — total built-up area 3,90,837 sq ft. Named blocks include Bhardwaja Block and Abdul Kalam Block.
+- Facilities: air-conditioned auditorium (800 seats), air-conditioned library with 55,475 books, 1,564 computer terminals, 94 laboratories, 72 classrooms, 17 tutorial rooms, 3 workshops, start-up & incubation centre, 7 conference halls and 5 seminar halls, indoor stadium, canteen, HDFC bank ATM, mineral water plant, and transport fleet of 32 buses / 2 vans / 7 cars.
 - Events: technical/cultural fests and hackathons held regularly.
 `;
 
