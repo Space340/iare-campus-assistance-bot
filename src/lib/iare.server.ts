@@ -1,4 +1,6 @@
 // Server-only: fetches and cleans pages from the official IARE website.
+import { parseHTML } from "linkedom";
+
 const BASE = "https://www.iare.ac.in/";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -80,15 +82,18 @@ const decode = (s: string) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 
 export function htmlToText(html: string, max = 6000): string {
-  const body = html
-    .replace(/<(script|style|noscript|svg|head|nav|footer|header)[\s\S]*?<\/\1>/gi, " ")
+  const { document } = parseHTML(html);
+  const content = document.querySelector("#block-system-main") ?? document.querySelector("main") ?? document.body;
+  for (const noise of content.querySelectorAll("script, style, noscript, svg, head, nav, footer, header, .pager, .breadcrumb")) noise.remove();
+  const body = content.innerHTML
     .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|li|tr|h[1-6]|section|td)>/gi, "\n")
+    .replace(/<\/(td|th)>/gi, " | ")
+    .replace(/<\/(p|div|li|tr|h[1-6]|section)>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
   const lines = decode(body)
     .split("\n")
     .map((l) => l.replace(/\s+/g, " ").trim())
-    .filter((l) => l.length > 3 && !/copyright|all rights reserved/i.test(l));
+    .filter((l) => l.length > 0 && !/copyright|all rights reserved/i.test(l));
   const seen = new Set<string>();
   const out: string[] = [];
   for (const l of lines) if (!seen.has(l)) (seen.add(l), out.push(l));

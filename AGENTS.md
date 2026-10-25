@@ -11,4 +11,5 @@
 
 ## Architecture
 - IARE site fetching/cleaning lives in src/lib/iare.server.ts and is exposed only via server functions in src/lib/iare.functions.ts — keeps scraping and the AI key server-side.
-- Answers combine a curated verified knowledge base with live pages picked by keyword routing; pages are cached in-memory for 15 min to avoid hammering iare.ac.in.
+- Answers combine a curated verified knowledge base with relevance-ranked live pages, prioritizing building and tour sources for infrastructure questions; pages are cached in-memory for 15 min to avoid hammering iare.ac.in.
+- Extract official page text with a Worker-compatible HTML parser scoped to the main content before truncating, preserving table rows so navigation cannot hide campus facts.
