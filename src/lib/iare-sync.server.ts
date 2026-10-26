@@ -91,7 +91,7 @@ export async function syncSiteIndex() {
     const result = await firecrawl(path);
     for (const doc of Array.isArray(result.data) ? result.data : []) await saveDocument(doc);
     const terminal = ['completed','failed','cancelled'].includes(result.status ?? '') && !result.next;
-    await check(db.from('iare_crawl_jobs').update({ cursor:result.next ?? null, status:terminal ? result.status : 'scraping' }).eq('id',job.id));
+    await check(db.from('iare_crawl_jobs').update({ cursor:result.next ?? null, status:terminal ? (result.status ?? 'failed') : 'scraping' }).eq('id',job.id));
     if (terminal && result.status==='completed' && job.kind==='batch') {
       // Failed batch items absent from provider output must not remain silently pending.
       await check(db.from('iare_sync_state').update({ phase:'crawling' }).eq('id','site'));
