@@ -14,6 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      iare_chunks: {
+        Row: {
+          content: string
+          ordinal: number
+          search_vector: unknown
+          source_url: string
+          title: string
+        }
+        Insert: {
+          content: string
+          ordinal: number
+          search_vector?: unknown
+          source_url: string
+          title?: string
+        }
+        Update: {
+          content?: string
+          ordinal?: number
+          search_vector?: unknown
+          source_url?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "iare_chunks_source_url_fkey"
+            columns: ["source_url"]
+            isOneToOne: false
+            referencedRelation: "iare_sources"
+            referencedColumns: ["url"]
+          },
+        ]
+      }
+      iare_crawl_jobs: {
+        Row: {
+          created_at: string
+          cursor: string | null
+          id: string
+          kind: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          cursor?: string | null
+          id: string
+          kind?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          cursor?: string | null
+          id?: string
+          kind?: string
+          status?: string
+        }
+        Relationships: []
+      }
       iare_sources: {
         Row: {
           content: string
@@ -57,6 +113,8 @@ export type Database = {
           last_batch_at: string | null
           last_discovery_at: string | null
           paused: boolean
+          phase: string
+          scope_note: string
         }
         Insert: {
           error?: string | null
@@ -64,6 +122,8 @@ export type Database = {
           last_batch_at?: string | null
           last_discovery_at?: string | null
           paused?: boolean
+          phase?: string
+          scope_note?: string
         }
         Update: {
           error?: string | null
@@ -71,6 +131,8 @@ export type Database = {
           last_batch_at?: string | null
           last_discovery_at?: string | null
           paused?: boolean
+          phase?: string
+          scope_note?: string
         }
         Relationships: []
       }
