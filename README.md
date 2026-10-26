@@ -24,3 +24,14 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Whole-site index
+
+The assistant answers from a Postgres index of `iare.ac.in` pages and PDFs, plus live pages fetched per question.
+
+- **Sync endpoint:** `POST /api/public/hooks/sync-site` with `Authorization: Bearer <LOVABLE_CRON_SECRET>`. Each call advances the crawl for up to ~25 seconds. Call it every 5-10 minutes until the Site Crawler page shows **Complete**; after that it re-crawls the site once a day and retries failed pages.
+- **Scheduling:** use Lovable's managed cron, or add the repository secrets `SYNC_URL` and `CRON_SECRET` and let `.github/workflows/sync-site.yml` do it.
+- **Required server secrets:** `LOVABLE_API_KEY`, `FIRECRAWL_API_KEY` (website reader), `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_CRON_SECRET`.
+- **Monitoring:** the **Site Crawler** page shows pages found, read, waiting and failed, last refresh times, and every unread source with its reason.
+- Sign-in portals (e.g. `samvidha.iare.ac.in`) and robots-disallowed pages are out of scope by design.
