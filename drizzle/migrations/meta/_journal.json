@@ -8,6 +8,13 @@
       "when": 1792938229085,
       "tag": "0000_iare_public_site_index",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793003943741,
+      "tag": "0001_iare_crawl_jobs_and_chunks",
+      "breakpoints": true
     }
   ]
 }

@@ -11,5 +11,6 @@
 
 ## Architecture
 - IARE site fetching/cleaning lives in src/lib/iare.server.ts and is exposed only via server functions in src/lib/iare.functions.ts — keeps scraping and the AI key server-side.
-- Answers combine a curated verified knowledge base with relevance-ranked live pages, prioritizing building and tour sources for infrastructure questions; pages are cached in-memory for 15 min to avoid hammering iare.ac.in.
+- Answers search persisted official text chunks across discovered pages and PDFs, then supplement with relevance-ranked live pages; official evidence takes precedence over background facts.
 - Extract official page text with a Worker-compatible HTML parser scoped to the main content before truncating, preserving table rows so navigation cannot hide campus facts.
+- Whole-site ingestion lives in iare-sync.server.ts, writes only from trusted maintenance or authenticated managed cron, and tracks durable source/job status; public functions are read-only. Preserve Drupal query routes and report pending, unread and excluded content rather than claiming total coverage.
