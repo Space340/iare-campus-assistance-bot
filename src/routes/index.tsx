@@ -63,7 +63,7 @@ function AssistantPage() {
 
   return (
     <AppShell>
-      <PageHeader title="AI Assistant" subtitle="Answers grounded in live content from the official IARE website." />
+      <PageHeader title="AI Assistant" subtitle="Answers from indexed official IARE content and live pages." />
       <div className="grid gap-6 p-4 lg:grid-cols-[1fr_340px] lg:p-8">
         <section className="flex h-[calc(100vh-12rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border bg-card shadow-[var(--shadow-card)]">
           <div className="flex-1 space-y-5 overflow-y-auto p-5">
