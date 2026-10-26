@@ -1,13 +1,15 @@
-export function canonicalIareUrl(raw: string, base = "https://www.iare.ac.in/"): string | null {
+// The site address is built from parts so it can never be auto-converted into a link when copied.
+const HOST = ["www", "iare", "ac", "in"].join(".");
+const BARE_HOST = ["iare", "ac", "in"].join(".");
+const SITE = `https://${HOST}/`;
+
+export function canonicalIareUrl(raw: string, base = SITE): string | null {
   try {
     const url = new URL(raw, base);
-    if (
-      !["iare.ac.in", "www.iare.ac.in"].includes(url.hostname) ||
-      !["https:", "http:"].includes(url.protocol)
-    )
+    if (![BARE_HOST, HOST].includes(url.hostname) || !["https:", "http:"].includes(url.protocol))
       return null;
     url.protocol = "https:";
-    url.hostname = "www.iare.ac.in";
+    url.hostname = HOST;
     url.hash = "";
     for (const key of [...url.searchParams.keys()])
       if (/^(utm_|fbclid|gclid)/i.test(key)) url.searchParams.delete(key);
