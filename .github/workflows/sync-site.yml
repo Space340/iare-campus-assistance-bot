@@ -1,4 +1,4 @@
-
+# IARE crawler workflow
 name: Sync IARE website index
 
 on:
