@@ -105,3 +105,20 @@ export async function syncSiteIndex() {
     throw e;
   }
 }
+
+/** Advances the site index repeatedly until a time budget is spent or the run reports no more work. */
+export async function runSyncWithin(budgetMs = 25000) {
+  const deadline = Date.now() + budgetMs;
+  let last: Awaited<ReturnType<typeof syncSiteIndex>>;
+  do {
+    last = await syncSiteIndex();
+  } while (
+    Date.now() < deadline &&
+    !last.paused &&
+    !last.processed &&
+    last.status !== 'completed' &&
+    last.status !== 'failed' &&
+    last.status !== 'cancelled'
+  );
+  return last;
+}
