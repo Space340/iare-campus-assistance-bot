@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CrawlerRouteImport } from './routes/crawler'
 import { Route as UpdatesRouteImport } from './routes/updates'
+import { Route as ApiPublicHooksSyncSiteRouteImport } from './routes/api/public/hooks/sync-site'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const UpdatesRoute = UpdatesRouteImport.update({
   path: '/updates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksSyncSiteRoute = ApiPublicHooksSyncSiteRouteImport.update({
+  id: '/api/public/hooks/sync-site',
+  path: '/api/public/hooks/sync-site',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/crawler': typeof CrawlerRoute
   '/updates': typeof UpdatesRoute
+  '/api/public/hooks/sync-site': typeof ApiPublicHooksSyncSiteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/crawler': typeof CrawlerRoute
   '/updates': typeof UpdatesRoute
+  '/api/public/hooks/sync-site': typeof ApiPublicHooksSyncSiteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/crawler': typeof CrawlerRoute
   '/updates': typeof UpdatesRoute
+  '/api/public/hooks/sync-site': typeof ApiPublicHooksSyncSiteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/crawler' | '/updates'
+  fullPaths: '/' | '/crawler' | '/updates' | '/api/public/hooks/sync-site'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/crawler' | '/updates'
-  id: '__root__' | '/' | '/crawler' | '/updates'
+  to: '/' | '/crawler' | '/updates' | '/api/public/hooks/sync-site'
+  id: '__root__' | '/' | '/crawler' | '/updates' | '/api/public/hooks/sync-site'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CrawlerRoute: typeof CrawlerRoute
   UpdatesRoute: typeof UpdatesRoute
+  ApiPublicHooksSyncSiteRoute: typeof ApiPublicHooksSyncSiteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UpdatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/sync-site': {
+      id: '/api/public/hooks/sync-site'
+      path: '/api/public/hooks/sync-site'
+      fullPath: '/api/public/hooks/sync-site'
+      preLoaderRoute: typeof ApiPublicHooksSyncSiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CrawlerRoute: CrawlerRoute,
   UpdatesRoute: UpdatesRoute,
+  ApiPublicHooksSyncSiteRoute: ApiPublicHooksSyncSiteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
